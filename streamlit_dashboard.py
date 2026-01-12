@@ -19,6 +19,7 @@ st.markdown("""
     /* Main background - clean white/light gray */
     .stApp {
         background: #f5f7fa;
+        color: #333333;
     }
     
     /* Title styling */
@@ -101,12 +102,16 @@ def main():
     st.sidebar.markdown("---")
     
     # Year filter
-    years = sorted(df['year'].unique())
-    selected_years = st.sidebar.multiselect(
-        "Select Years",
-        options=years,
-        default=years,
-        help="Filter data by year"
+    # Year filter
+    min_year = int(df['year'].min())
+    max_year = int(df['year'].max())
+    
+    selected_year_range = st.sidebar.slider(
+        "Select Year Range",
+        min_value=min_year,
+        max_value=max_year,
+        value=(min_year, max_year),
+        help="Filter data by year range"
     )
     
     # Model filter
@@ -120,7 +125,8 @@ def main():
     
     # Filter data
     filtered_df = df[
-        (df['year'].isin(selected_years)) &
+        (df['year'] >= selected_year_range[0]) &
+        (df['year'] <= selected_year_range[1]) &
         (df['model'].isin(selected_models))
     ]
     
@@ -437,7 +443,7 @@ def main():
             z=corr_matrix.values,
             x=corr_matrix.columns,
             y=corr_matrix.index,
-            colorscale=[[0, '#1e3a8a'], [0.5, '#3b82f6'], [1, '#60a5fa']],
+            colorscale=[[0, '#eff6ff'], [0.5, '#3b82f6'], [1, '#1e3a8a']],
             showscale=True,
             colorbar=dict(title="Correlation")
         ))
@@ -467,7 +473,7 @@ def main():
             labels={'total_estimated_deliveries': 'Total Deliveries', 'year': 'Year', 'model': 'Model'},
             color_discrete_sequence=['#1e3a8a', '#3b82f6', '#60a5fa'],
             barmode='group',
-            text_auto='.2s'
+
         )
         fig10.update_layout(
             plot_bgcolor='white',
@@ -480,10 +486,7 @@ def main():
             legend_title='Model',
             hovermode='x unified'
         )
-        fig10.update_traces(
-            textfont=dict(size=14, color='#1e3a8a', family='Arial Black'),
-            textposition='outside'
-        )
+
         st.plotly_chart(fig10, use_container_width=True)
     
     # Footer
